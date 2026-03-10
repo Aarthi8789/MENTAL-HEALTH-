@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mood Tracker – MindShield</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .mood-hero { padding: 48px 5% 32px; }
+    .mood-emoji-grid { display:flex; gap:12px; flex-wrap:wrap; margin:20px 0; }
+    .mood-emoji-btn {
+      width:68px; height:68px; border-radius:16px;
+      border:2px solid var(--border); background:var(--panel);
+      font-size:2rem; display:flex; align-items:center; justify-content:center;
+      cursor:pointer; transition:all .2s; flex-direction:column; gap:2px;
+    }
+    .mood-emoji-btn span.lbl { font-size:.6rem; color:var(--muted); font-weight:700; }
+    .mood-emoji-btn:hover { border-color:var(--accent); transform:scale(1.08); }
+    .mood-emoji-btn.selected { border-color:var(--accent); background:rgba(124,95,247,.15); box-shadow:var(--glow); }
+    .mood-slider { width:100%; accent-color:var(--accent); height:6px; cursor:pointer; }
+    .mood-tags { display:flex; gap:8px; flex-wrap:wrap; }
+    .mood-tag {
+      padding:6px 14px; border-radius:99px; border:1px solid var(--border);
+      font-size:.8rem; font-weight:700; cursor:pointer; transition:all .2s; color:var(--muted);
+    }
+    .mood-tag:hover, .mood-tag.selected { border-color:var(--accent); color:var(--accent); background:rgba(124,95,247,.1); }
+    .result-box {
+      background: var(--panel); border:1px solid var(--border);
+      border-radius:var(--radius); padding:24px; display:none; margin-top:24px;
+      animation: fadeIn .4s ease;
+    }
+    .history-item {
+      display:flex; align-items:center; gap:12px;
+      padding:12px 0; border-bottom:1px solid rgba(255,255,255,.05);
+    }
+    .history-item:last-child { border-bottom:none; }
+  </style>
+</head>
+<body>
+<div class="stars-bg"></div>
+<div class="page-wrap">
+
+  <nav>
+    <a href="index.html" class="nav-logo"><div class="shield-icon">🛡</div>MindShield</a>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="mood.html" class="active">Mood Tracker</a>
+      <a href="journal.html">Journal</a>
+      <a href="peer.html">Peer Support</a>
+      <a href="resources.html">Resources</a>
+      <a href="dashboard.html" id="navDashLink" class="btn-nav" style="display:none">Dashboard</a>
+      <a href="login.html" id="navLoginLink" class="btn-nav">Login</a>
+    </div>
+    <button class="nav-toggle" id="navToggle">☰</button>
+  </nav>
+
+  <div class="mood-hero">
+    <div class="container">
+      <div class="section-label">Daily Check-In</div>
+      <h1 class="section-title">How Are You Feeling Today?</h1>
+      <p class="section-sub">A quick mood log helps our AI build an accurate picture of your mental wellness over time.</p>
+    </div>
+  </div>
+
+  <section class="section-sm">
+    <div class="container">
+      <div class="grid-2" style="gap:32px;align-items:start">
+
+        <!-- LEFT: MOOD ENTRY -->
+        <div>
+          <div class="card" style="margin-bottom:20px">
+            <h3 style="color:var(--white);margin-bottom:6px">Select Your Mood</h3>
+            <p style="color:var(--muted);font-size:.85rem;margin-bottom:16px">Pick the emoji that best matches how you feel right now.</p>
+            <div class="mood-emoji-grid">
+              <button class="mood-emoji-btn" data-mood="5" data-label="Excellent" onclick="selectMood(this)">😄<span class="lbl">Excellent</span></button>
+              <button class="mood-emoji-btn" data-mood="4" data-label="Good" onclick="selectMood(this)">😊<span class="lbl">Good</span></button>
+              <button class="mood-emoji-btn" data-mood="3" data-label="Okay" onclick="selectMood(this)">😐<span class="lbl">Okay</span></button>
+              <button class="mood-emoji-btn" data-mood="2" data-label="Low" onclick="selectMood(this)">😟<span class="lbl">Low</span></button>
+              <button class="mood-emoji-btn" data-mood="1" data-label="Anxious" onclick="selectMood(this)">😰<span class="lbl">Anxious</span></button>
+              <button class="mood-emoji-btn" data-mood="0" data-label="Terrible" onclick="selectMood(this)">😩<span class="lbl">Terrible</span></button>
+            </div>
+
+            <div style="margin-top:20px">
+              <label style="font-size:.85rem;font-weight:700;color:var(--muted);display:flex;justify-content:space-between;margin-bottom:10px">
+                <span>Energy Level</span><span id="energyVal" style="color:var(--accent)">5/10</span>
+              </label>
+              <input type="range" class="mood-slider" min="1" max="10" value="5" id="energySlider" oninput="document.getElementById('energyVal').textContent=this.value+'/10'">
+            </div>
+
+            <div style="margin-top:20px">
+              <label style="font-size:.85rem;font-weight:700;color:var(--muted);margin-bottom:10px;display:block">What's Affecting You?</label>
+              <div class="mood-tags">
+                <button class="mood-tag" onclick="toggleTag(this)">📚 Academics</button>
+                <button class="mood-tag" onclick="toggleTag(this)">😴 Sleep</button>
+                <button class="mood-tag" onclick="toggleTag(this)">👥 Social</button>
+                <button class="mood-tag" onclick="toggleTag(this)">💰 Finances</button>
+                <button class="mood-tag" onclick="toggleTag(this)">❤️ Relationships</button>
+                <button class="mood-tag" onclick="toggleTag(this)">🏃 Health</button>
+                <button class="mood-tag" onclick="toggleTag(this)">📱 Social Media</button>
+                <button class="mood-tag" onclick="toggleTag(this)">🏠 Family</button>
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-top:20px;margin-bottom:0">
+              <label>Add a Note (optional)</label>
+              <textarea class="form-control" id="moodNote" rows="3" placeholder="Anything on your mind today..."></textarea>
+            </div>
+
+            <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:16px" onclick="submitMood()">
+              ✅ Log Today's Mood
+            </button>
+          </div>
+
+          <!-- RESULT BOX -->
+          <div id="resultBox" class="result-box">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:16px">
+              <span style="font-size:2rem" id="resultEmoji">🟢</span>
+              <div>
+                <div style="font-weight:800;color:var(--white)" id="resultLabel">Low Risk</div>
+                <div style="font-size:.8rem;color:var(--muted)">Based on your mood entry</div>
+              </div>
+              <span class="badge" id="resultBadge" style="margin-left:auto"></span>
+            </div>
+            <div id="resultCrisis" style="display:none" class="crisis-box" style="margin-bottom:16px">
+              <div style="font-weight:800;color:var(--red);margin-bottom:8px;font-size:1rem">🚨 We're Concerned About You</div>
+              <p style="font-size:.88rem;color:var(--offwhite);line-height:1.6;margin-bottom:12px">Your entry suggests you may be in crisis. Please reach out for immediate support — you are not alone.</p>
+              <a href="tel:9152987821" class="btn btn-primary" style="background:var(--red);box-shadow:none">📞 Call iCall: 9152987821</a>
+            </div>
+            <div id="copingTips"></div>
+            <a href="journal.html" style="display:block;text-align:center;margin-top:16px;font-size:.88rem;color:var(--accent)">→ Write in Journal for deeper analysis</a>
+          </div>
+        </div>
+
+        <!-- RIGHT: HISTORY -->
+        <div>
+          <div class="card">
+            <h3 style="color:var(--white);margin-bottom:4px">Mood History</h3>
+            <p style="color:var(--muted);font-size:.85rem;margin-bottom:16px">Your recent check-ins</p>
+            <div id="moodHistory">
+              <p style="color:var(--muted);font-size:.9rem;text-align:center;padding:20px">No entries yet. Log your first mood above!</p>
+            </div>
+          </div>
+
+          <div class="card" style="margin-top:20px">
+            <h3 style="color:var(--white);margin-bottom:4px">7-Day Chart</h3>
+            <canvas id="moodChart" width="340" height="150" style="width:100%;height:auto"></canvas>
+          </div>
+
+          <div class="card" style="margin-top:20px">
+            <h3 style="color:var(--white);margin-bottom:14px;font-size:.95rem">Quick Stats</h3>
+            <div id="moodStats">
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+                <span style="color:var(--muted);font-size:.88rem">Total Entries</span>
+                <span id="statTotal" style="font-weight:700;color:var(--white)">0</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid rgba(255,255,255,.05)">
+                <span style="color:var(--muted);font-size:.88rem">🔥 Current Streak</span>
+                <span id="statStreak" style="font-weight:700;color:var(--gold)">0 days</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;padding:8px 0">
+                <span style="color:var(--muted);font-size:.88rem">Avg Mood This Week</span>
+                <span id="statAvg" style="font-weight:700;color:var(--teal)">—</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p style="color:var(--muted);font-size:.85rem">© 2024 MindShield · Team Mind Innovators</p>
+  </footer>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  let selectedMood = null;
+  const selectedTags = new Set();
+
+  function selectMood(btn) {
+    document.querySelectorAll('.mood-emoji-btn').forEach(b => b.classList.remove('selected'));
+    btn.classList.add('selected');
+    selectedMood = { score: parseInt(btn.dataset.mood), label: btn.dataset.label };
+  }
+
+  function toggleTag(btn) { btn.classList.toggle('selected'); }
+
+  function submitMood() {
+    if (!selectedMood) { showToast('Please select a mood emoji first!', '⚠️'); return; }
+    const energy = document.getElementById('energySlider').value;
+    const note   = document.getElementById('moodNote').value.trim();
+    const tags   = Array.from(document.querySelectorAll('.mood-tag.selected')).map(t => t.textContent.trim());
+
+    const score = Math.round((selectedMood.score / 5) * 100);
+    const analysis = note ? analyzeSentiment(note) : { risk: score >= 60 ? 'low' : score >= 40 ? 'medium' : 'high', score };
+
+    const entry = {
+      id: Date.now(), date: new Date().toISOString(),
+      mood: selectedMood, energy, note, tags,
+      risk: analysis.risk, score: analysis.score
+    };
+    User.addMood(entry);
+
+    showResult(analysis);
+    loadHistory();
+    loadStats();
+    drawMoodChart('moodChart');
+    showToast('Mood logged successfully! 🎉', '✅');
+
+    // Reset
+    document.querySelectorAll('.mood-emoji-btn').forEach(b => b.classList.remove('selected'));
+    document.querySelectorAll('.mood-tag').forEach(b => b.classList.remove('selected'));
+    document.getElementById('moodNote').value = '';
+    selectedMood = null;
+  }
+
+  function showResult(analysis) {
+    const box = document.getElementById('resultBox');
+    box.style.display = 'block';
+
+    const emojiMap = { low:'🟢', medium:'🟡', high:'🔴' };
+    const labelMap = { low:'Positive Outlook', medium:'Moderate Concern', high:'High Concern' };
+    const classMap = { low:'badge-green', medium:'badge badge-pink', high:'badge badge-pink' };
+
+    document.getElementById('resultEmoji').textContent = emojiMap[analysis.risk];
+    document.getElementById('resultLabel').textContent = labelMap[analysis.risk];
+    const badge = document.getElementById('resultBadge');
+    badge.textContent = getRiskLabel(analysis.risk);
+    badge.className = `badge risk-${analysis.risk}`;
+
+    const crisisBox = document.getElementById('resultCrisis');
+    if (analysis.risk === 'high' || (analysis.crisisKeywords && analysis.crisisKeywords.length > 0)) {
+      crisisBox.style.display = 'block';
+    } else { crisisBox.style.display = 'none'; }
+
+    renderCopingTips(analysis.risk, 'copingTips');
+    box.scrollIntoView({ behavior:'smooth', block:'nearest' });
+  }
+
+  function loadHistory() {
+    const moods = User.getMoods().slice(0, 7);
+    const container = document.getElementById('moodHistory');
+    if (!moods.length) { container.innerHTML = '<p style="color:var(--muted);font-size:.9rem;text-align:center;padding:20px">No entries yet.</p>'; return; }
+
+    const moodEmojis = ['😩','😰','😟','😐','😊','😄'];
+    container.innerHTML = moods.map(m => `
+      <div class="history-item">
+        <span style="font-size:1.5rem">${moodEmojis[m.mood?.score ?? 3]}</span>
+        <div style="flex:1">
+          <div style="font-size:.88rem;font-weight:700;color:var(--white)">${m.mood?.label ?? 'Logged'}</div>
+          <div style="font-size:.76rem;color:var(--muted)">${new Date(m.date).toLocaleDateString('en-IN',{weekday:'short',month:'short',day:'numeric'})}</div>
+        </div>
+        <span class="badge risk-${m.risk}" style="font-size:.7rem">${getRiskLabel(m.risk)}</span>
+      </div>`).join('');
+  }
+
+  function loadStats() {
+    const moods = User.getMoods();
+    document.getElementById('statTotal').textContent = moods.length;
+    document.getElementById('statStreak').textContent = User.getStreak() + ' days';
+    const recent = moods.slice(0, 7);
+    if (recent.length) {
+      const avg = (recent.reduce((s,m) => s + (m.score ?? 50), 0) / recent.length).toFixed(0);
+      const emoji = avg >= 70 ? '😊 Good' : avg >= 45 ? '😐 Okay' : '😟 Low';
+      document.getElementById('statAvg').textContent = emoji;
+    }
+  }
+
+  loadHistory(); loadStats(); drawMoodChart('moodChart');
+</script>
+</body>
+</html>

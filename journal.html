@@ -1,0 +1,298 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI Journal – MindShield</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .journal-textarea {
+      width:100%; min-height:200px; padding:18px;
+      background:rgba(255,255,255,.05); border:1px solid var(--border);
+      border-radius:var(--radius); color:var(--white);
+      font-family:var(--font-body); font-size:1rem; line-height:1.8;
+      resize:vertical; transition:border-color .2s;
+    }
+    .journal-textarea:focus { border-color:var(--accent); outline:none; background:rgba(124,95,247,.07); }
+    .journal-textarea::placeholder { color:var(--muted); }
+    .analysis-panel {
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:var(--radius); padding:24px; display:none;
+      animation:fadeIn .4s ease;
+    }
+    .emotion-bar { margin-bottom:12px; }
+    .emotion-bar label { display:flex; justify-content:space-between; font-size:.82rem; color:var(--muted); margin-bottom:5px; }
+    .journal-entry-card {
+      background:rgba(255,255,255,.04); border:1px solid var(--border);
+      border-radius:var(--radius-sm); padding:16px; margin-bottom:12px;
+      cursor:pointer; transition:border-color .2s;
+    }
+    .journal-entry-card:hover { border-color:var(--accent); }
+    .word-count { font-size:.78rem; color:var(--muted); margin-top:6px; }
+    .highlight-positive { background:rgba(74,222,128,.18); border-radius:3px; padding:1px 3px; }
+    .highlight-negative  { background:rgba(248,113,113,.18); border-radius:3px; padding:1px 3px; }
+  </style>
+</head>
+<body>
+<div class="stars-bg"></div>
+<div class="page-wrap">
+
+  <nav>
+    <a href="index.html" class="nav-logo"><div class="shield-icon">🛡</div>MindShield</a>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="mood.html">Mood Tracker</a>
+      <a href="journal.html" class="active">Journal</a>
+      <a href="peer.html">Peer Support</a>
+      <a href="resources.html">Resources</a>
+      <a href="dashboard.html" id="navDashLink" class="btn-nav" style="display:none">Dashboard</a>
+      <a href="login.html" id="navLoginLink" class="btn-nav">Login</a>
+    </div>
+    <button class="nav-toggle" id="navToggle">☰</button>
+  </nav>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-label">AI-Powered Journal</div>
+      <h1 class="section-title">Write Freely. We'll Listen.</h1>
+      <p class="section-sub" style="margin-bottom:40px">Express your thoughts and let our NLP engine uncover your emotional state — in real time.</p>
+
+      <div class="grid-2" style="gap:32px;align-items:start">
+
+        <!-- JOURNAL EDITOR -->
+        <div>
+          <div class="card" style="margin-bottom:20px">
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+              <div>
+                <h3 style="color:var(--white)">Today's Entry</h3>
+                <div style="font-size:.8rem;color:var(--muted)" id="journalDate"></div>
+              </div>
+              <div id="liveRiskBadge" class="badge badge-accent">🟣 Analyzing...</div>
+            </div>
+
+            <textarea class="journal-textarea" id="journalText"
+              placeholder="Start writing... How was your day? What's on your mind? What are you feeling?&#10;&#10;There's no right or wrong here. This is your safe space."
+              oninput="onJournalInput(this)"></textarea>
+            <div class="word-count" id="wordCount">0 words · Begin writing for analysis</div>
+
+            <div style="display:flex;gap:12px;margin-top:14px;flex-wrap:wrap">
+              <button class="btn btn-primary" onclick="analyzeJournal()">🔍 Analyse Entry</button>
+              <button class="btn btn-outline" onclick="saveEntry()">💾 Save Entry</button>
+              <button class="btn btn-outline" onclick="clearJournal()">🗑 Clear</button>
+            </div>
+          </div>
+
+          <!-- PROMPTS -->
+          <div class="card">
+            <h3 style="color:var(--white);margin-bottom:14px;font-size:.95rem">💡 Writing Prompts</h3>
+            <div style="display:flex;flex-direction:column;gap:8px" id="promptList">
+            </div>
+          </div>
+        </div>
+
+        <!-- ANALYSIS PANEL -->
+        <div>
+          <div class="analysis-panel" id="analysisPanel">
+            <div style="display:flex;align-items:center;gap:12px;margin-bottom:20px">
+              <span style="font-size:2.5rem" id="anEmoji">🟢</span>
+              <div>
+                <div style="font-weight:800;color:var(--white);font-size:1.1rem" id="anLabel">Positive</div>
+                <div style="font-size:.8rem;color:var(--muted)">Sentiment Analysis Result</div>
+              </div>
+              <span class="badge" id="anBadge" style="margin-left:auto"></span>
+            </div>
+
+            <!-- Crisis box -->
+            <div id="anCrisis" class="crisis-box" style="display:none;margin-bottom:16px">
+              <div style="font-weight:800;color:var(--red);margin-bottom:8px">🚨 Crisis Language Detected</div>
+              <p style="font-size:.88rem;color:var(--offwhite);line-height:1.6;margin-bottom:12px">We detected language that suggests you may be struggling deeply. Please reach out — help is available right now.</p>
+              <div style="display:flex;gap:10px;flex-wrap:wrap">
+                <a href="tel:9152987821" class="btn btn-primary" style="background:var(--red);box-shadow:none;padding:10px 20px;font-size:.85rem">📞 iCall: 9152987821</a>
+                <a href="tel:18602662345" class="btn btn-outline" style="padding:10px 20px;font-size:.85rem">📞 Vandrevala 24/7</a>
+              </div>
+            </div>
+
+            <!-- Emotion bars -->
+            <h4 style="color:var(--white);margin-bottom:14px;font-size:.9rem">Emotion Breakdown</h4>
+            <div class="emotion-bar">
+              <label><span>Positive Tone</span><span id="posScore" style="color:var(--green)">0%</span></label>
+              <div class="progress-bar"><div class="progress-fill" id="posBar" style="width:0%;background:var(--green)"></div></div>
+            </div>
+            <div class="emotion-bar">
+              <label><span>Negative Tone</span><span id="negScore" style="color:var(--red)">0%</span></label>
+              <div class="progress-bar"><div class="progress-fill" id="negBar" style="width:0%;background:var(--red)"></div></div>
+            </div>
+            <div class="emotion-bar">
+              <label><span>Neutral / Mixed</span><span id="neutScore" style="color:var(--muted)">100%</span></label>
+              <div class="progress-bar"><div class="progress-fill" id="neutBar" style="width:100%;background:var(--muted)"></div></div>
+            </div>
+
+            <hr class="divider">
+            <h4 style="color:var(--white);margin-bottom:12px;font-size:.9rem">📌 Key Words Detected</h4>
+            <div id="keyWords" style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:16px"></div>
+
+            <hr class="divider">
+            <h4 style="color:var(--white);margin-bottom:12px;font-size:.9rem">🧘 Recommended Actions</h4>
+            <div id="anTips"></div>
+          </div>
+
+          <!-- Placeholder before analysis -->
+          <div id="anPlaceholder" class="card" style="text-align:center;padding:40px 20px">
+            <div style="font-size:3rem;margin-bottom:16px">🔍</div>
+            <h3 style="color:var(--white);margin-bottom:8px">AI Analysis Ready</h3>
+            <p style="color:var(--muted);font-size:.9rem">Write at least 10 words and click "Analyse Entry" to see your emotional breakdown.</p>
+          </div>
+
+          <!-- PAST ENTRIES -->
+          <div style="margin-top:24px">
+            <h3 style="color:var(--white);margin-bottom:14px;font-size:1rem">📔 Past Entries</h3>
+            <div id="pastEntries">
+              <p style="color:var(--muted);font-size:.88rem">No saved entries yet.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p style="color:var(--muted);font-size:.85rem">© 2024 MindShield · Team Mind Innovators</p>
+  </footer>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  const PROMPTS = [
+    "What was the most challenging moment today?",
+    "Describe one thing that made you smile recently.",
+    "What's been weighing on your mind lately?",
+    "How is your energy and sleep this week?",
+    "What do you wish people understood about how you're feeling?",
+    "Write about one small win from today, no matter how tiny.",
+  ];
+
+  let liveTimer = null;
+
+  function onJournalInput(el) {
+    const words = el.value.trim().split(/\s+/).filter(Boolean).length;
+    document.getElementById('wordCount').textContent = `${words} word${words===1?'':'s'} · ${words < 10 ? 'Keep writing...' : 'Click Analyse Entry'}`;
+
+    clearTimeout(liveTimer);
+    if (words >= 8) {
+      liveTimer = setTimeout(() => {
+        const r = analyzeSentiment(el.value);
+        if (r) {
+          const badge = document.getElementById('liveRiskBadge');
+          badge.className = `badge risk-${r.risk}`;
+          badge.textContent = `${getRiskEmoji(r.risk)} ${getRiskLabel(r.risk)}`;
+        }
+      }, 600);
+    }
+  }
+
+  function analyzeJournal() {
+    const text = document.getElementById('journalText').value.trim();
+    if (text.split(/\s+/).length < 5) { showToast('Write at least 5 words first', '⚠️'); return; }
+
+    const r = analyzeSentiment(text);
+    if (!r) return;
+
+    document.getElementById('anPlaceholder').style.display = 'none';
+    const panel = document.getElementById('analysisPanel');
+    panel.style.display = 'block';
+
+    const emojiMap = { low:'🟢', medium:'🟡', high:'🔴' };
+    const labelMap = { low:'Positive Sentiment', medium:'Mixed / Neutral', high:'Negative Sentiment' };
+    document.getElementById('anEmoji').textContent = emojiMap[r.risk];
+    document.getElementById('anLabel').textContent = labelMap[r.risk];
+    const badge = document.getElementById('anBadge');
+    badge.textContent = getRiskLabel(r.risk);
+    badge.className = `badge risk-${r.risk}`;
+
+    document.getElementById('anCrisis').style.display = r.crisisKeywords?.length ? 'block' : 'none';
+
+    const posP = r.positiveCount;
+    const negP = r.negativeCount;
+    const tot  = posP + negP || 1;
+    const posScore = Math.round(posP/tot*100);
+    const negScore = Math.round(negP/tot*100);
+    const neutScore = Math.max(0, 100 - posScore - negScore);
+
+    document.getElementById('posScore').textContent = posScore + '%';
+    document.getElementById('negScore').textContent = negScore + '%';
+    document.getElementById('neutScore').textContent = neutScore + '%';
+    setTimeout(() => {
+      document.getElementById('posBar').style.width  = posScore + '%';
+      document.getElementById('negBar').style.width  = negScore + '%';
+      document.getElementById('neutBar').style.width = neutScore + '%';
+    }, 100);
+
+    // Keywords
+    const words = text.toLowerCase().split(/\W+/).filter(Boolean);
+    const kwHtml = words.filter(w => POSITIVE_WORDS.includes(w) || NEGATIVE_WORDS.includes(w))
+      .slice(0,12).map(w => `<span class="badge ${POSITIVE_WORDS.includes(w)?'badge-green':'badge-pink'}">${w}</span>`).join('');
+    document.getElementById('keyWords').innerHTML = kwHtml || '<span style="color:var(--muted);font-size:.85rem">No strong emotion words detected.</span>';
+
+    renderCopingTips(r.risk, 'anTips');
+    panel.scrollIntoView({ behavior:'smooth', block:'nearest' });
+    showToast('Analysis complete!', '🔍');
+  }
+
+  function saveEntry() {
+    const text = document.getElementById('journalText').value.trim();
+    if (!text) { showToast('Nothing to save', '⚠️'); return; }
+    const r = analyzeSentiment(text);
+    const entries = Storage.get('ms_journal', []);
+    entries.unshift({ id:Date.now(), date:new Date().toISOString(), text, risk:r?.risk??'medium', score:r?.score??50 });
+    if (entries.length > 20) entries.splice(20);
+    Storage.set('ms_journal', entries);
+    loadPastEntries();
+    showToast('Entry saved 💾', '✅');
+  }
+
+  function clearJournal() {
+    document.getElementById('journalText').value = '';
+    document.getElementById('wordCount').textContent = '0 words · Begin writing for analysis';
+    document.getElementById('liveRiskBadge').className = 'badge badge-accent';
+    document.getElementById('liveRiskBadge').textContent = '🟣 Analyzing...';
+    document.getElementById('anPlaceholder').style.display = 'block';
+    document.getElementById('analysisPanel').style.display = 'none';
+  }
+
+  function loadPastEntries() {
+    const entries = Storage.get('ms_journal', []);
+    const container = document.getElementById('pastEntries');
+    if (!entries.length) { container.innerHTML = '<p style="color:var(--muted);font-size:.88rem">No saved entries yet.</p>'; return; }
+    container.innerHTML = entries.slice(0,5).map(e => `
+      <div class="journal-entry-card" onclick="loadEntry('${e.id}')">
+        <div style="display:flex;justify-content:space-between;margin-bottom:6px">
+          <span style="font-size:.78rem;color:var(--muted)">${new Date(e.date).toLocaleDateString('en-IN',{weekday:'long',month:'short',day:'numeric'})}</span>
+          <span class="badge risk-${e.risk}" style="font-size:.7rem">${getRiskLabel(e.risk)}</span>
+        </div>
+        <p style="font-size:.88rem;color:var(--offwhite);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${e.text}</p>
+      </div>`).join('');
+  }
+
+  function loadEntry(id) {
+    const entries = Storage.get('ms_journal', []);
+    const entry = entries.find(e => e.id === parseInt(id));
+    if (entry) {
+      document.getElementById('journalText').value = entry.text;
+      onJournalInput(document.getElementById('journalText'));
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  // Load prompts
+  document.getElementById('promptList').innerHTML = PROMPTS.slice(0,4).map(p => `
+    <button onclick="document.getElementById('journalText').value='${p.replace(/'/g,"\\'")} ';document.getElementById('journalText').focus()" style="background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:8px;padding:10px 14px;color:var(--muted);font-size:.85rem;text-align:left;transition:all .2s;cursor:pointer" onmouseover="this.style.borderColor='var(--accent)';this.style.color='var(--offwhite)'" onmouseout="this.style.borderColor='var(--border)';this.style.color='var(--muted)'">
+      💭 ${p}
+    </button>`).join('');
+
+  document.getElementById('journalDate').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+
+  loadPastEntries();
+</script>
+</body>
+</html>

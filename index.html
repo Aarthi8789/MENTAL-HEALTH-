@@ -1,0 +1,326 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>MindShield – AI-Driven Student Mental Health Platform</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    /* ── HERO ── */
+    .hero {
+      min-height: calc(100vh - 64px);
+      display: flex; align-items: center;
+      padding: 80px 5%;
+      position: relative; overflow: hidden;
+    }
+    .hero-content { max-width: 580px; position: relative; z-index: 2; }
+    .hero-eyebrow {
+      display: inline-flex; align-items: center; gap: 8px;
+      background: rgba(124,95,247,.12); border: 1px solid rgba(124,95,247,.3);
+      padding: 6px 16px; border-radius: 99px;
+      font-size: .8rem; font-weight: 700; color: var(--accent);
+      letter-spacing: 1px; text-transform: uppercase; margin-bottom: 24px;
+    }
+    .hero-title {
+      font-family: var(--font-display);
+      font-size: clamp(2.2rem, 5vw, 3.8rem);
+      line-height: 1.12; color: var(--white);
+      margin-bottom: 20px;
+    }
+    .hero-title .gradient-text {
+      background: linear-gradient(135deg, var(--accent), var(--accent2), var(--gold));
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero-sub { color: var(--muted); font-size: 1.05rem; line-height: 1.7; margin-bottom: 32px; max-width: 500px; }
+    .hero-cta { display: flex; gap: 14px; flex-wrap: wrap; margin-bottom: 48px; }
+    .hero-stats { display: flex; gap: 32px; flex-wrap: wrap; }
+    .stat-item .val { font-size: 1.8rem; font-weight: 800; color: var(--white); }
+    .stat-item .lbl { font-size: .78rem; color: var(--muted); }
+
+    /* ── Hero visual ── */
+    .hero-visual {
+      position: absolute; right: 4%; top: 50%;
+      transform: translateY(-50%);
+      width: 420px; z-index: 1;
+    }
+    .hero-card-float {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+      box-shadow: var(--shadow);
+      animation: floatEl 4s ease-in-out infinite;
+    }
+    .hero-card-float + .hero-card-float { margin-top: 16px; animation-delay: .8s; }
+    @media(max-width:900px){ .hero-visual{display:none} }
+
+    /* ── FEATURES ── */
+    .feature-icon {
+      width: 52px; height: 52px; border-radius: var(--radius-sm);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.5rem; margin-bottom: 16px;
+    }
+    .feature-icon.purple { background: rgba(124,95,247,.18); }
+    .feature-icon.pink   { background: rgba(224,78,140,.15); }
+    .feature-icon.teal   { background: rgba(62,201,192,.15); }
+    .feature-icon.gold   { background: rgba(245,200,66,.15); }
+    .feature-icon.green  { background: rgba(74,222,128,.15); }
+    .feature-icon.red    { background: rgba(248,113,113,.15); }
+
+    /* ── HOW IT WORKS ── */
+    .step { display: flex; gap: 20px; align-items: flex-start; margin-bottom: 32px; }
+    .step-num {
+      width: 44px; height: 44px; border-radius: 50%; flex-shrink: 0;
+      background: linear-gradient(135deg, var(--accent), var(--accent2));
+      display: flex; align-items: center; justify-content: center;
+      font-weight: 800; font-size: 1rem; color: #fff;
+    }
+
+    /* ── TESTIMONIALS ── */
+    .testimonial-card .quote { font-size: 1rem; color: var(--offwhite); line-height: 1.7; font-style: italic; margin-bottom: 16px; }
+    .testimonial-card .author { font-weight: 700; color: var(--accent); font-size: .88rem; }
+
+    /* ── CTA BANNER ── */
+    .cta-banner {
+      background: linear-gradient(135deg, var(--panel2), #120a2e);
+      border: 1px solid var(--border);
+      border-radius: 24px; padding: 60px 5%;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .cta-banner::before {
+      content: ''; position: absolute;
+      top: -60px; left: 50%; transform: translateX(-50%);
+      width: 400px; height: 200px;
+      background: radial-gradient(ellipse, rgba(124,95,247,.25), transparent 70%);
+    }
+  </style>
+</head>
+<body>
+<div class="stars-bg"></div>
+<div class="page-wrap">
+
+  <!-- NAV -->
+  <nav>
+    <a href="index.html" class="nav-logo">
+      <div class="shield-icon">🛡</div>MindShield
+    </a>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html" class="active">Home</a>
+      <a href="mood.html">Mood Tracker</a>
+      <a href="journal.html">Journal</a>
+      <a href="peer.html">Peer Support</a>
+      <a href="resources.html">Resources</a>
+      <a href="dashboard.html" id="navDashLink" class="btn-nav" style="display:none">Dashboard</a>
+      <a href="login.html"     id="navLoginLink" class="btn-nav">Login</a>
+    </div>
+    <button class="nav-toggle" id="navToggle">☰</button>
+  </nav>
+
+  <!-- HERO -->
+  <section class="hero">
+    <div class="hero-content fade-in-on-load">
+      <div class="hero-eyebrow">✦ AI-Powered Mental Health Platform</div>
+      <h1 class="hero-title">
+        Your Mind Deserves<br>
+        <span class="gradient-text">Real Protection</span>
+      </h1>
+      <p class="hero-sub">
+        MindShield uses AI and NLP to proactively support student mental health —
+        tracking mood, detecting stress signals, and connecting you to help before crises escalate.
+      </p>
+      <div class="hero-cta">
+        <a href="login.html" class="btn btn-primary">🚀 Get Started — Free</a>
+        <a href="#how-it-works" class="btn btn-outline">▶ See How It Works</a>
+      </div>
+      <div class="hero-stats">
+        <div class="stat-item"><div class="val">87%</div><div class="lbl">Students feel less stressed</div></div>
+        <div class="stat-item"><div class="val">24/7</div><div class="lbl">Crisis support available</div></div>
+        <div class="stat-item"><div class="val">100%</div><div class="lbl">Anonymous & Private</div></div>
+      </div>
+    </div>
+
+    <!-- Floating cards visual -->
+    <div class="hero-visual">
+      <div class="hero-card-float">
+        <div style="font-size:.72rem;color:var(--muted);margin-bottom:8px;text-transform:uppercase;letter-spacing:1px">Today's Mood</div>
+        <div style="display:flex;gap:10px;justify-content:space-between">
+          <span style="font-size:1.8rem">😊</span><span style="font-size:1.8rem">😐</span>
+          <span style="font-size:1.8rem">😟</span><span style="font-size:1.8rem">😰</span><span style="font-size:1.8rem">😄</span>
+        </div>
+        <div style="margin-top:12px;padding:8px 12px;background:rgba(74,222,128,.12);border:1px solid var(--green);border-radius:8px;font-size:.8rem;color:var(--green);font-weight:700">
+          🟢 Sentiment: Positive — Low Risk
+        </div>
+      </div>
+      <div class="hero-card-float" style="animation-delay:.6s">
+        <div style="font-size:.72rem;color:var(--muted);margin-bottom:10px;text-transform:uppercase;letter-spacing:1px">Weekly Progress</div>
+        <div style="display:flex;align-items:flex-end;gap:6px;height:60px">
+          <div style="flex:1;background:rgba(124,95,247,.4);border-radius:4px 4px 0 0;height:40%"></div>
+          <div style="flex:1;background:rgba(124,95,247,.6);border-radius:4px 4px 0 0;height:60%"></div>
+          <div style="flex:1;background:rgba(124,95,247,.8);border-radius:4px 4px 0 0;height:75%"></div>
+          <div style="flex:1;background:var(--accent);border-radius:4px 4px 0 0;height:55%"></div>
+          <div style="flex:1;background:rgba(62,201,192,.7);border-radius:4px 4px 0 0;height:85%"></div>
+          <div style="flex:1;background:var(--teal);border-radius:4px 4px 0 0;height:90%"></div>
+          <div style="flex:1;background:rgba(74,222,128,.8);border-radius:4px 4px 0 0;height:95%"></div>
+        </div>
+        <div style="font-size:.78rem;color:var(--muted);margin-top:6px">Mon–Sun · Mood improving ↑</div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FEATURES -->
+  <section class="section" id="features">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:48px">
+        <div class="section-label">What MindShield Does</div>
+        <h2 class="section-title" style="text-align:center">Everything You Need to Thrive</h2>
+        <p class="section-sub" style="margin:0 auto;text-align:center">Six powerful features working together to protect and support your mental wellbeing.</p>
+      </div>
+      <div class="grid-3">
+        <div class="card fade-in-on-load">
+          <div class="feature-icon purple">😊</div>
+          <h3 style="color:var(--white);margin-bottom:8px;font-size:1.05rem">Daily Mood Tracker</h3>
+          <p style="color:var(--muted);font-size:.9rem;line-height:1.6">Log your emotional state with emoji or sliders. AI tracks patterns over time to spot trends before they become problems.</p>
+        </div>
+        <div class="card fade-in-on-load">
+          <div class="feature-icon teal">🔍</div>
+          <h3 style="color:var(--white);margin-bottom:8px;font-size:1.05rem">NLP Journal Analysis</h3>
+          <p style="color:var(--muted);font-size:.9rem;line-height:1.6">Write freely in your private journal. Our NLP engine reads between the lines to assess your emotional state accurately.</p>
+        </div>
+        <div class="card fade-in-on-load">
+          <div class="feature-icon red">🚨</div>
+          <h3 style="color:var(--white);margin-bottom:8px;font-size:1.05rem">Crisis Detection</h3>
+          <p style="color:var(--muted);font-size:.9rem;line-height:1.6">Automatically detects crisis-level language and instantly surfaces emergency resources and counselor contacts.</p>
+        </div>
+        <div class="card fade-in-on-load">
+          <div class="feature-icon pink">🤝</div>
+          <h3 style="color:var(--white);margin-bottom:8px;font-size:1.05rem">Anonymous Peer Support</h3>
+          <p style="color:var(--muted);font-size:.9rem;line-height:1.6">Share and support with fellow students anonymously. You're never alone — a community that truly gets it.</p>
+        </div>
+        <div class="card fade-in-on-load">
+          <div class="feature-icon gold">🧘</div>
+          <h3 style="color:var(--white);margin-bottom:8px;font-size:1.05rem">Coping Strategies</h3>
+          <p style="color:var(--muted);font-size:.9rem;line-height:1.6">Personalised coping tips based on your current risk level — from breathing exercises to professional referrals.</p>
+        </div>
+        <div class="card fade-in-on-load">
+          <div class="feature-icon green">📊</div>
+          <h3 style="color:var(--white);margin-bottom:8px;font-size:1.05rem">Progress Dashboard</h3>
+          <p style="color:var(--muted);font-size:.9rem;line-height:1.6">Visualize your emotional journey with beautiful charts. See your streaks, risk trends, and wellness milestones.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- HOW IT WORKS -->
+  <section class="section" id="how-it-works" style="background:rgba(255,255,255,.02)">
+    <div class="container">
+      <div class="grid-2" style="gap:60px;align-items:center">
+        <div>
+          <div class="section-label">How It Works</div>
+          <h2 class="section-title">From Entry to<br>Insight in Seconds</h2>
+          <p class="section-sub" style="margin-bottom:36px">Our AI pipeline processes your input and generates actionable mental health insights — no therapist required to start.</p>
+          <div class="step">
+            <div class="step-num">1</div>
+            <div><strong style="color:var(--white)">Log your mood or journal entry</strong><p style="color:var(--muted);font-size:.9rem;margin-top:4px">Quick daily check-in takes under 30 seconds.</p></div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div><strong style="color:var(--white)">AI analyses your text with NLP</strong><p style="color:var(--muted);font-size:.9rem;margin-top:4px">Sentiment scoring, emotion classification, and crisis keyword detection.</p></div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div><strong style="color:var(--white)">Risk level is calculated</strong><p style="color:var(--muted);font-size:.9rem;margin-top:4px">Low / Medium / High — with evidence-based recommendations.</p></div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div><strong style="color:var(--white)">Get personalised support</strong><p style="color:var(--muted);font-size:.9rem;margin-top:4px">Coping strategies, resources, and alerts when needed.</p></div>
+          </div>
+        </div>
+        <div>
+          <div class="card" style="border-color:var(--accent)">
+            <div style="font-size:.75rem;color:var(--muted);text-transform:uppercase;letter-spacing:1px;margin-bottom:16px">Live Demo Preview</div>
+            <div style="background:rgba(255,255,255,.05);border-radius:10px;padding:14px;margin-bottom:14px;font-size:.9rem;color:var(--offwhite);font-style:italic">
+              "I've been feeling really anxious about exams and can't sleep properly..."
+            </div>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <div style="display:flex;justify-content:space-between;font-size:.85rem">
+                <span style="color:var(--muted)">Sentiment</span>
+                <span class="badge badge-pink">Negative · 28%</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:.85rem">
+                <span style="color:var(--muted)">Risk Level</span>
+                <span class="badge" style="background:rgba(251,146,60,.15);border:1px solid var(--orange);color:var(--orange)">🟡 Medium Risk</span>
+              </div>
+              <div style="display:flex;justify-content:space-between;font-size:.85rem">
+                <span style="color:var(--muted)">Emotions Detected</span>
+                <span style="color:var(--offwhite)">Anxiety, Stress, Fatigue</span>
+              </div>
+              <hr class="divider" style="margin:6px 0">
+              <div style="font-size:.8rem;font-weight:700;color:var(--teal);margin-bottom:4px">💡 Recommended</div>
+              <div style="font-size:.85rem;color:var(--muted)">🧘 Box Breathing Exercise · 🚶 Take a Walk · 💬 Talk to a Counselor</div>
+            </div>
+          </div>
+          <a href="journal.html" class="btn btn-primary" style="width:100%;margin-top:16px;justify-content:center">Try It Now →</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- TESTIMONIALS -->
+  <section class="section">
+    <div class="container">
+      <div style="text-align:center;margin-bottom:40px">
+        <div class="section-label">Student Stories</div>
+        <h2 class="section-title" style="text-align:center">What Students Say</h2>
+      </div>
+      <div class="grid-3">
+        <div class="card testimonial-card">
+          <p class="quote">"MindShield caught that I was spiraling before I even realized it. The crisis alert connected me to my college counselor same day."</p>
+          <div class="author">— 3rd Year Engineering Student</div>
+        </div>
+        <div class="card testimonial-card">
+          <p class="quote">"The anonymous peer support is incredible. Being able to share my anxiety without judgment helped me feel less alone."</p>
+          <div class="author">— 1st Year Medical Student</div>
+        </div>
+        <div class="card testimonial-card">
+          <p class="quote">"I use the mood tracker daily. Seeing my wellbeing improve week by week is genuinely motivating. Like a fitness app for my mind."</p>
+          <div class="author">— 2nd Year Commerce Student</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- CTA BANNER -->
+  <section class="section-sm">
+    <div class="container">
+      <div class="cta-banner">
+        <div class="section-label" style="margin-bottom:14px">Ready to Start?</div>
+        <h2 class="section-title" style="text-align:center;margin-bottom:14px">Your Wellbeing Journey Begins Today</h2>
+        <p style="color:var(--muted);margin-bottom:32px;max-width:480px;margin-left:auto;margin-right:auto">Free. Anonymous. Always available. No appointment needed.</p>
+        <div style="display:flex;gap:14px;justify-content:center;flex-wrap:wrap">
+          <a href="login.html" class="btn btn-primary">🛡 Create Free Account</a>
+          <a href="resources.html" class="btn btn-outline">📚 Browse Resources</a>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FOOTER -->
+  <footer>
+    <div class="footer-logo"><div class="shield-icon" style="width:28px;height:28px;border-radius:6px;background:linear-gradient(135deg,var(--accent),var(--accent2));display:flex;align-items:center;justify-content:center;font-size:.9rem">🛡</div>MindShield</div>
+    <div class="footer-links">
+      <a href="index.html">Home</a>
+      <a href="mood.html">Mood Tracker</a>
+      <a href="journal.html">Journal</a>
+      <a href="peer.html">Peer Support</a>
+      <a href="resources.html">Resources</a>
+      <a href="dashboard.html">Dashboard</a>
+    </div>
+    <p>Built by Team Mind Innovators · Gowri M & Team<br>
+    <span style="color:rgba(255,255,255,.3);font-size:.78rem;margin-top:6px;display:block">If you are in crisis, please call iCall: 9152987821 or Vandrevala Foundation: 1860-2662-345</span></p>
+  </footer>
+
+</div>
+<script src="js/app.js"></script>
+</body>
+</html>

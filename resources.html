@@ -1,0 +1,253 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Resources – MindShield</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .resource-card {
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:var(--radius); padding:20px; transition:all .25s;
+      position:relative; overflow:hidden;
+    }
+    .resource-card::before { content:''; position:absolute; top:0; left:0; width:4px; height:100%; }
+    .resource-card.crisis::before { background:var(--red); }
+    .resource-card.wellness::before { background:var(--accent); }
+    .resource-card.academic::before { background:var(--teal); }
+    .resource-card.tool::before { background:var(--gold); }
+    .resource-card:hover { transform:translateY(-2px); box-shadow:var(--glow); }
+    .resource-card h3 { color:var(--white); font-size:.98rem; margin-bottom:5px; }
+    .resource-card p { color:var(--muted); font-size:.85rem; line-height:1.5; margin-bottom:12px; }
+    .resource-card .link-btn {
+      display:inline-flex; align-items:center; gap:6px; font-size:.82rem;
+      font-weight:700; color:var(--accent); padding:6px 12px;
+      border:1px solid var(--border); border-radius:8px; transition:all .2s;
+    }
+    .resource-card .link-btn:hover { border-color:var(--accent); background:rgba(124,95,247,.1); }
+    .tool-card {
+      background:var(--panel2); border:1px solid var(--border);
+      border-radius:var(--radius); padding:28px; text-align:center; transition:all .25s;
+    }
+    .tool-card:hover { border-color:var(--accent); transform:translateY(-3px); }
+    .tool-card .icon { font-size:2.5rem; margin-bottom:14px; }
+    .breathing-circle {
+      width:160px; height:160px; border-radius:50%;
+      background:radial-gradient(circle, rgba(124,95,247,.3), rgba(124,95,247,.05));
+      border:2px solid var(--accent);
+      display:flex; align-items:center; justify-content:center;
+      margin:0 auto 20px; font-size:.9rem; font-weight:700; color:var(--accent);
+      transition:transform 4s ease-in-out;
+    }
+    .breathing-circle.inhale { transform:scale(1.4); }
+    .breathing-circle.exhale { transform:scale(1); }
+  </style>
+</head>
+<body>
+<div class="stars-bg"></div>
+<div class="page-wrap">
+
+  <nav>
+    <a href="index.html" class="nav-logo"><div class="shield-icon">🛡</div>MindShield</a>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="mood.html">Mood Tracker</a>
+      <a href="journal.html">Journal</a>
+      <a href="peer.html">Peer Support</a>
+      <a href="resources.html" class="active">Resources</a>
+      <a href="dashboard.html" id="navDashLink" class="btn-nav" style="display:none">Dashboard</a>
+      <a href="login.html" id="navLoginLink" class="btn-nav">Login</a>
+    </div>
+    <button class="nav-toggle" id="navToggle">☰</button>
+  </nav>
+
+  <section class="section">
+    <div class="container">
+      <div class="section-label">Mental Health Resources</div>
+      <h1 class="section-title">Help Is Always Available</h1>
+      <p class="section-sub" style="margin-bottom:48px">Crisis helplines, wellness tools, academic support, and self-care exercises — all in one place.</p>
+
+      <!-- CRISIS HELPLINES -->
+      <h2 style="color:var(--white);font-size:1.1rem;margin-bottom:16px;display:flex;align-items:center;gap:8px">🆘 Crisis Helplines <span class="badge" style="background:rgba(248,113,113,.15);border:1px solid var(--red);color:var(--red)">24/7 Available</span></h2>
+      <div class="grid-2" style="margin-bottom:40px">
+        <div class="resource-card crisis">
+          <h3>📞 iCall – Student Helpline</h3>
+          <p>Free, confidential psychological counselling for students. Staffed by trained counsellors. Available Mon–Sat 8am–10pm.</p>
+          <a href="tel:9152987821" class="link-btn">📞 9152987821</a>
+        </div>
+        <div class="resource-card crisis">
+          <h3>📞 Vandrevala Foundation</h3>
+          <p>24/7 mental health helpline in English and Hindi. Free of charge for anyone in India experiencing distress.</p>
+          <a href="tel:18602662345" class="link-btn">📞 1860-2662-345</a>
+        </div>
+        <div class="resource-card crisis">
+          <h3>📞 NIMHANS Bengaluru</h3>
+          <p>National Institute of Mental Health helpline for crisis support and professional referrals across India.</p>
+          <a href="tel:080-46110007" class="link-btn">📞 080-46110007</a>
+        </div>
+        <div class="resource-card crisis">
+          <h3>💬 iYOUTH – Youth Helpline</h3>
+          <p>Dedicated helpline for young people aged 14–25 dealing with academic pressure, mental health, and life challenges.</p>
+          <a href="tel:9152987821" class="link-btn">📞 9152987821</a>
+        </div>
+      </div>
+
+      <!-- WELLNESS RESOURCES -->
+      <h2 style="color:var(--white);font-size:1.1rem;margin-bottom:16px">🧘 Wellness & Self-Care</h2>
+      <div class="grid-3" style="margin-bottom:40px">
+        <div class="resource-card wellness">
+          <h3>🧘 Mindfulness Meditation</h3>
+          <p>5–10 minute guided sessions proven to reduce anxiety and improve focus. Try the Headspace or Calm app.</p>
+          <a href="https://www.headspace.com" target="_blank" class="link-btn">Open Headspace ↗</a>
+        </div>
+        <div class="resource-card wellness">
+          <h3>📓 Gratitude Journaling</h3>
+          <p>Research shows writing 3 things you're grateful for daily significantly improves mood within 3 weeks.</p>
+          <a href="journal.html" class="link-btn">Start Journaling →</a>
+        </div>
+        <div class="resource-card wellness">
+          <h3>🏃 Exercise & Wellbeing</h3>
+          <p>30 minutes of moderate exercise 3x/week reduces depression symptoms as effectively as medication in many cases.</p>
+          <a href="https://www.youtube.com/results?search_query=10+minute+workout+for+students" target="_blank" class="link-btn">Find Workouts ↗</a>
+        </div>
+        <div class="resource-card wellness">
+          <h3>😴 Sleep Hygiene Guide</h3>
+          <p>Learn how to fix your sleep schedule, reduce screen time effects, and wake up refreshed every day.</p>
+          <a href="#" class="link-btn">Read Guide →</a>
+        </div>
+        <div class="resource-card wellness">
+          <h3>🎵 Music Therapy</h3>
+          <p>Specific frequencies and genres help reduce stress. Try lo-fi music, nature sounds, or classical during study.</p>
+          <a href="https://open.spotify.com/playlist/37i9dQZF1DX3rxVfibe1L0" target="_blank" class="link-btn">Lo-Fi Playlist ↗</a>
+        </div>
+        <div class="resource-card wellness">
+          <h3>📱 Mental Health Apps</h3>
+          <p>Wysa, Woebot, and Youper are AI chatbots designed to support emotional wellbeing between therapy sessions.</p>
+          <a href="https://www.wysa.com" target="_blank" class="link-btn">Try Wysa ↗</a>
+        </div>
+      </div>
+
+      <!-- ACADEMIC STRESS -->
+      <h2 style="color:var(--white);font-size:1.1rem;margin-bottom:16px">📚 Academic Stress Resources</h2>
+      <div class="grid-3" style="margin-bottom:48px">
+        <div class="resource-card academic">
+          <h3>⏰ Pomodoro Technique</h3>
+          <p>25 minutes of focused work + 5 minute break, repeated. One of the most effective study methods for reducing overwhelm.</p>
+          <a href="https://pomofocus.io" target="_blank" class="link-btn">Try Timer ↗</a>
+        </div>
+        <div class="resource-card academic">
+          <h3>📋 Task Management</h3>
+          <p>Break overwhelming tasks into tiny steps. Use Notion or Todoist to organize and visualize your workload.</p>
+          <a href="https://www.notion.so" target="_blank" class="link-btn">Try Notion ↗</a>
+        </div>
+        <div class="resource-card academic">
+          <h3>🤝 Study Groups</h3>
+          <p>Social studying reduces isolation and increases accountability. Reach out to classmates to form a study circle.</p>
+          <a href="peer.html" class="link-btn">Find Peers →</a>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE TOOLS -->
+      <h2 style="color:var(--white);font-size:1.1rem;margin-bottom:16px">🛠 Interactive Wellness Tools</h2>
+      <div class="grid-2" style="margin-bottom:40px">
+
+        <!-- BREATHING EXERCISE -->
+        <div class="tool-card">
+          <div class="icon">💨</div>
+          <h3 style="color:var(--white);margin-bottom:6px">4-7-8 Breathing</h3>
+          <p style="color:var(--muted);font-size:.85rem;margin-bottom:20px">Activates the parasympathetic nervous system. Reduces anxiety in 60 seconds.</p>
+          <div class="breathing-circle" id="breathCircle">Press Start</div>
+          <div style="font-size:.9rem;color:var(--muted);margin-bottom:16px" id="breathInstr">Tap start to begin</div>
+          <button class="btn btn-primary" id="breathBtn" onclick="startBreathing()">▶ Start Exercise</button>
+        </div>
+
+        <!-- GROUNDING TECHNIQUE -->
+        <div class="tool-card">
+          <div class="icon">🌱</div>
+          <h3 style="color:var(--white);margin-bottom:6px">5-4-3-2-1 Grounding</h3>
+          <p style="color:var(--muted);font-size:.85rem;margin-bottom:20px">A mindfulness technique to bring you back to the present moment when anxious.</p>
+          <div id="groundingStep" style="background:rgba(124,95,247,.1);border:1px solid var(--border);border-radius:12px;padding:16px;margin-bottom:16px;min-height:80px;display:flex;align-items:center;justify-content:center;text-align:center;font-size:.9rem;color:var(--offwhite);line-height:1.6">
+            Click Start to begin the grounding exercise
+          </div>
+          <button class="btn btn-teal" id="groundBtn" onclick="startGrounding()">🌱 Start Grounding</button>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    <p style="color:var(--muted);font-size:.85rem">© 2024 MindShield · Team Mind Innovators<br>
+    <span style="font-size:.78rem;color:rgba(255,255,255,.3)">If you are in crisis: iCall 9152987821 | Vandrevala 1860-2662-345 (24/7)</span></p>
+  </footer>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  // ── BREATHING EXERCISE ─────────────────────
+  let breathPhase = 0, breathTimer = null, breathRunning = false;
+  const breathPhases = [
+    { text:'Inhale...', duration:4000, class:'inhale', instr:'Breathe in slowly through your nose' },
+    { text:'Hold...', duration:7000, class:'inhale', instr:'Hold your breath gently' },
+    { text:'Exhale...', duration:8000, class:'exhale', instr:'Breathe out slowly through your mouth' },
+  ];
+  let breathCycle = 0;
+
+  function startBreathing() {
+    if (breathRunning) {
+      clearTimeout(breathTimer); breathRunning = false;
+      document.getElementById('breathCircle').textContent = 'Press Start';
+      document.getElementById('breathCircle').className = 'breathing-circle';
+      document.getElementById('breathInstr').textContent = 'Tap start to begin';
+      document.getElementById('breathBtn').textContent = '▶ Start Exercise';
+      return;
+    }
+    breathRunning = true; breathPhase = 0; breathCycle = 0;
+    document.getElementById('breathBtn').textContent = '⏹ Stop';
+    nextBreathPhase();
+  }
+
+  function nextBreathPhase() {
+    if (!breathRunning) return;
+    const phase = breathPhases[breathPhase];
+    const circle = document.getElementById('breathCircle');
+    circle.textContent = phase.text;
+    circle.className = `breathing-circle ${phase.class}`;
+    document.getElementById('breathInstr').textContent = `${phase.instr} (${phase.duration/1000}s)`;
+    breathTimer = setTimeout(() => {
+      breathPhase = (breathPhase + 1) % 3;
+      if (breathPhase === 0) { breathCycle++; if (breathCycle >= 4) { clearTimeout(breathTimer); breathRunning = false; document.getElementById('breathCircle').textContent = '✅ Done!'; document.getElementById('breathInstr').textContent = 'Great job! You completed 4 cycles.'; document.getElementById('breathBtn').textContent = '▶ Start Again'; return; } }
+      nextBreathPhase();
+    }, phase.duration);
+  }
+
+  // ── GROUNDING TECHNIQUE ────────────────────
+  const GROUNDING_STEPS = [
+    '👀 Name 5 things you can SEE right now.\n\nLook around slowly and notice each one.',
+    '✋ Notice 4 things you can TOUCH.\n\nFeel the texture of your seat, clothes, desk...',
+    '👂 Listen for 3 things you can HEAR.\n\nClose your eyes. What sounds do you notice?',
+    '👃 Identify 2 things you can SMELL.\n\nTake a slow breath. What scents are present?',
+    '👅 Notice 1 thing you can TASTE.\n\nWhat flavour is in your mouth right now?',
+    '💙 You are grounded.\n\nYou are safe. You are present. Take one final deep breath.',
+  ];
+  let groundStep = 0, groundTimer = null;
+
+  function startGrounding() {
+    clearTimeout(groundTimer);
+    groundStep = 0;
+    showGroundStep();
+  }
+
+  function showGroundStep() {
+    if (groundStep >= GROUNDING_STEPS.length) {
+      document.getElementById('groundBtn').textContent = '🌱 Restart';
+      return;
+    }
+    document.getElementById('groundingStep').textContent = GROUNDING_STEPS[groundStep];
+    document.getElementById('groundBtn').textContent = groundStep < GROUNDING_STEPS.length - 1 ? `Next (${groundStep + 1}/5) →` : '✅ Finish';
+    groundStep++;
+    document.getElementById('groundBtn').onclick = showGroundStep;
+  }
+</script>
+</body>
+</html>

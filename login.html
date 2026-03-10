@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Login / Register – MindShield</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .auth-wrap {
+      min-height: calc(100vh - 64px);
+      display: flex; align-items: center; justify-content: center;
+      padding: 40px 5%;
+    }
+    .auth-box {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      padding: 40px;
+      width: 100%; max-width: 460px;
+      box-shadow: var(--shadow);
+      position: relative; overflow: hidden;
+    }
+    .auth-box::before {
+      content: ''; position: absolute; top: 0; left: 0; right: 0; height: 3px;
+      background: linear-gradient(90deg, var(--accent), var(--accent2), var(--teal));
+    }
+    .auth-tabs { display: flex; gap: 0; margin-bottom: 32px; background: rgba(255,255,255,.05); border-radius: 10px; padding: 4px; }
+    .auth-tab {
+      flex: 1; padding: 10px; border: none; border-radius: 8px;
+      background: none; color: var(--muted); font-weight: 700; font-size: .9rem;
+      transition: all .2s; cursor: pointer;
+    }
+    .auth-tab.active { background: var(--accent); color: #fff; }
+    .auth-form { display: none; }
+    .auth-form.active { display: block; }
+    .auth-logo { text-align: center; margin-bottom: 28px; }
+    .auth-logo .logo-icon { font-size: 2.4rem; margin-bottom: 8px; }
+    .auth-logo h2 { font-family: var(--font-display); color: var(--white); font-size: 1.3rem; }
+    .auth-logo p { color: var(--muted); font-size: .85rem; margin-top: 4px; }
+    .divider-text {
+      display: flex; align-items: center; gap: 12px;
+      color: var(--muted); font-size: .8rem; margin: 20px 0;
+    }
+    .divider-text::before, .divider-text::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+    .privacy-note {
+      display: flex; align-items: flex-start; gap: 10px;
+      background: rgba(62,201,192,.08); border: 1px solid rgba(62,201,192,.2);
+      border-radius: 10px; padding: 12px; font-size: .82rem;
+      color: var(--teal); margin-top: 20px; line-height: 1.5;
+    }
+  </style>
+</head>
+<body>
+<div class="stars-bg"></div>
+<div class="page-wrap">
+
+  <nav>
+    <a href="index.html" class="nav-logo"><div class="shield-icon">🛡</div>MindShield</a>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="mood.html">Mood Tracker</a>
+      <a href="peer.html">Peer Support</a>
+      <a href="resources.html">Resources</a>
+      <a href="dashboard.html" id="navDashLink" class="btn-nav" style="display:none">Dashboard</a>
+      <a href="login.html" id="navLoginLink" class="btn-nav active">Login</a>
+    </div>
+    <button class="nav-toggle" id="navToggle">☰</button>
+  </nav>
+
+  <div class="auth-wrap">
+    <div class="auth-box fade-in">
+      <div class="auth-logo">
+        <div class="logo-icon">🛡</div>
+        <h2>MindShield</h2>
+        <p>Your safe space for mental wellness</p>
+      </div>
+
+      <div class="auth-tabs">
+        <button class="auth-tab active" onclick="switchTab('login')">Login</button>
+        <button class="auth-tab" onclick="switchTab('register')">Register</button>
+      </div>
+
+      <!-- LOGIN FORM -->
+      <div class="auth-form active" id="loginForm">
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" class="form-control" id="loginEmail" placeholder="you@college.edu">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" class="form-control" id="loginPassword" placeholder="••••••••">
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px" onclick="handleLogin()">
+          🚀 Login to MindShield
+        </button>
+        <div class="divider-text">or try as guest</div>
+        <button class="btn btn-outline" style="width:100%;justify-content:center" onclick="guestLogin()">
+          👤 Continue as Guest
+        </button>
+        <div class="privacy-note">
+          🔒 Your data is private and never shared. All analysis happens locally in your browser.
+        </div>
+      </div>
+
+      <!-- REGISTER FORM -->
+      <div class="auth-form" id="registerForm">
+        <div class="form-group">
+          <label>Full Name</label>
+          <input type="text" class="form-control" id="regName" placeholder="Your name">
+        </div>
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" class="form-control" id="regEmail" placeholder="you@college.edu">
+        </div>
+        <div class="form-group">
+          <label>College / University</label>
+          <input type="text" class="form-control" id="regCollege" placeholder="Your institution">
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <input type="password" class="form-control" id="regPassword" placeholder="Min 6 characters">
+        </div>
+        <button class="btn btn-primary" style="width:100%;justify-content:center;margin-top:4px" onclick="handleRegister()">
+          🛡 Create My Account
+        </button>
+        <div class="privacy-note">
+          🔒 We do not store your data on any server. Everything stays on your device, fully private.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer>
+    <p style="color:var(--muted);font-size:.85rem">© 2024 MindShield · Team Mind Innovators</p>
+  </footer>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  function switchTab(tab) {
+    document.getElementById('loginForm').classList.toggle('active', tab === 'login');
+    document.getElementById('registerForm').classList.toggle('active', tab === 'register');
+    document.querySelectorAll('.auth-tab').forEach((t,i) => t.classList.toggle('active', (i===0 && tab==='login')||(i===1 && tab==='register')));
+  }
+
+  function handleLogin() {
+    const email = document.getElementById('loginEmail').value.trim();
+    const pass  = document.getElementById('loginPassword').value;
+    if (!email || !pass) { showToast('Please fill all fields', '⚠️'); return; }
+    const user = Storage.get(`ms_account_${email}`, null);
+    if (!user) { showToast('Account not found. Please register.', '❌'); return; }
+    if (user.password !== pass) { showToast('Wrong password', '❌'); return; }
+    User.setProfile({ name: user.name, email: user.email, college: user.college });
+    showToast(`Welcome back, ${user.name.split(' ')[0]}! 👋`, '🛡');
+    setTimeout(() => window.location.href = 'dashboard.html', 1200);
+  }
+
+  function handleRegister() {
+    const name    = document.getElementById('regName').value.trim();
+    const email   = document.getElementById('regEmail').value.trim();
+    const college = document.getElementById('regCollege').value.trim();
+    const pass    = document.getElementById('regPassword').value;
+    if (!name || !email || !pass) { showToast('Please fill all required fields', '⚠️'); return; }
+    if (pass.length < 6) { showToast('Password must be at least 6 characters', '⚠️'); return; }
+    Storage.set(`ms_account_${email}`, { name, email, college, password: pass });
+    User.setProfile({ name, email, college });
+    showToast(`Welcome to MindShield, ${name.split(' ')[0]}! 🎉`, '🛡');
+    setTimeout(() => window.location.href = 'dashboard.html', 1200);
+  }
+
+  function guestLogin() {
+    User.setProfile({ name: 'Guest User', email: 'guest@mindshield.app', college: 'Guest Mode' });
+    showToast('Continuing as Guest 👤', '✨');
+    setTimeout(() => window.location.href = 'dashboard.html', 1000);
+  }
+</script>
+</body>
+</html>

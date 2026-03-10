@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard – MindShield</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .welcome-band {
+      background: linear-gradient(135deg, var(--panel2), #160d38);
+      border-bottom: 1px solid var(--border);
+      padding: 32px 5%;
+    }
+    .stat-card {
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:var(--radius); padding:20px; text-align:center;
+      position:relative; overflow:hidden;
+    }
+    .stat-card::before { content:''; position:absolute; top:0; left:0; right:0; height:3px; }
+    .stat-card.purple::before { background:var(--accent); }
+    .stat-card.pink::before   { background:var(--accent2); }
+    .stat-card.teal::before   { background:var(--teal); }
+    .stat-card.gold::before   { background:var(--gold); }
+    .stat-card .big-num { font-size:2.2rem; font-weight:800; color:var(--white); line-height:1; }
+    .stat-card .stat-lbl { font-size:.78rem; color:var(--muted); margin-top:6px; text-transform:uppercase; letter-spacing:.5px; }
+    .week-day { text-align:center; }
+    .week-day .day-label { font-size:.72rem; color:var(--muted); text-transform:uppercase; margin-bottom:6px; }
+    .week-day .day-dot {
+      width:36px; height:36px; border-radius:50%; margin:0 auto;
+      display:flex; align-items:center; justify-content:center; font-size:.9rem;
+    }
+    .week-day .day-dot.logged  { background:var(--accent); }
+    .week-day .day-dot.today   { background:var(--teal); box-shadow:0 0 12px var(--teal); }
+    .week-day .day-dot.missed  { background:rgba(255,255,255,.08); border:1px solid var(--border); }
+    .tip-card {
+      display:flex; gap:12px; align-items:flex-start;
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:var(--radius-sm); padding:14px; margin-bottom:10px;
+    }
+    .risk-history-bar {
+      display:flex; align-items:flex-end; gap:4px;
+      height:80px; padding:0 4px;
+    }
+    .risk-bar {
+      flex:1; border-radius:4px 4px 0 0; min-height:8px;
+      transition:height .6s ease;
+    }
+  </style>
+</head>
+<body>
+<div class="stars-bg"></div>
+<div class="page-wrap">
+
+  <nav>
+    <a href="index.html" class="nav-logo"><div class="shield-icon">🛡</div>MindShield</a>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="mood.html">Mood Tracker</a>
+      <a href="journal.html">Journal</a>
+      <a href="peer.html">Peer Support</a>
+      <a href="resources.html">Resources</a>
+      <a href="dashboard.html" id="navDashLink" class="btn-nav active" style="display:none">Dashboard</a>
+      <a href="login.html" id="navLoginLink" class="btn-nav">Login</a>
+    </div>
+    <button class="nav-toggle" id="navToggle">☰</button>
+  </nav>
+
+  <!-- GUEST BANNER -->
+  <div id="guestBanner" style="display:none;background:rgba(245,200,66,.1);border-bottom:1px solid rgba(245,200,66,.3);padding:10px 5%;text-align:center;font-size:.88rem;color:var(--gold)">
+    👤 You're in guest mode. <a href="login.html" style="color:var(--gold);text-decoration:underline;font-weight:700">Create a free account</a> to save your progress permanently.
+  </div>
+
+  <!-- WELCOME BAND -->
+  <div class="welcome-band">
+    <div class="container" style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:16px">
+      <div>
+        <div style="font-size:.8rem;color:var(--muted);margin-bottom:4px" id="dashDate"></div>
+        <h1 style="font-family:var(--font-display);font-size:clamp(1.4rem,3vw,2rem);color:var(--white)" id="dashWelcome">Welcome back</h1>
+        <p style="color:var(--muted);font-size:.9rem;margin-top:4px" id="dashSubtext">Loading your wellness summary...</p>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap">
+        <a href="mood.html" class="btn btn-primary" style="font-size:.85rem;padding:10px 20px">+ Log Mood</a>
+        <a href="journal.html" class="btn btn-outline" style="font-size:.85rem;padding:10px 20px">✍ Journal</a>
+        <button onclick="logout()" class="btn btn-outline" style="font-size:.85rem;padding:10px 20px;color:var(--red);border-color:var(--red)">← Logout</button>
+      </div>
+    </div>
+  </div>
+
+  <section class="section">
+    <div class="container">
+
+      <!-- STAT CARDS -->
+      <div class="grid-4" style="margin-bottom:32px">
+        <div class="stat-card purple">
+          <div class="big-num" id="dTotalEntries">0</div>
+          <div class="stat-lbl">Total Entries</div>
+        </div>
+        <div class="stat-card gold">
+          <div class="big-num" id="dStreak">0🔥</div>
+          <div class="stat-lbl">Day Streak</div>
+        </div>
+        <div class="stat-card teal">
+          <div class="big-num" id="dAvgMood">—</div>
+          <div class="stat-lbl">Avg Mood (7 Days)</div>
+        </div>
+        <div class="stat-card pink">
+          <div class="big-num" id="dRiskLevel">—</div>
+          <div class="stat-lbl">Current Risk</div>
+        </div>
+      </div>
+
+      <!-- WEEKLY VIEW + CHART -->
+      <div class="grid-2" style="gap:24px;margin-bottom:24px">
+        <div class="card">
+          <h3 style="color:var(--white);margin-bottom:16px">This Week's Check-Ins</h3>
+          <div style="display:flex;justify-content:space-between" id="weekDays"></div>
+        </div>
+        <div class="card">
+          <h3 style="color:var(--white);margin-bottom:4px">Mood Trend (Last 14 Days)</h3>
+          <p style="color:var(--muted);font-size:.8rem;margin-bottom:12px">Based on your logged entries</p>
+          <canvas id="dashChart" width="400" height="130" style="width:100%;height:auto"></canvas>
+        </div>
+      </div>
+
+      <div class="grid-2" style="gap:24px;margin-bottom:24px">
+
+        <!-- RISK HISTORY -->
+        <div class="card">
+          <h3 style="color:var(--white);margin-bottom:4px">Risk Level History</h3>
+          <p style="color:var(--muted);font-size:.8rem;margin-bottom:14px">Last 7 entries</p>
+          <div class="risk-history-bar" id="riskBars"></div>
+          <div style="display:flex;gap:14px;margin-top:8px;font-size:.72rem;color:var(--muted)">
+            <span style="color:var(--green)">■ Low</span>
+            <span style="color:var(--orange)">■ Medium</span>
+            <span style="color:var(--red)">■ High</span>
+          </div>
+        </div>
+
+        <!-- TODAY'S TIPS -->
+        <div class="card">
+          <h3 style="color:var(--white);margin-bottom:14px">Today's Wellness Tips</h3>
+          <div id="dashTips"></div>
+          <a href="resources.html" style="font-size:.83rem;color:var(--accent);display:block;margin-top:10px">→ View all resources</a>
+        </div>
+      </div>
+
+      <!-- JOURNAL HISTORY -->
+      <div class="card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:16px">
+          <h3 style="color:var(--white)">Recent Journal Entries</h3>
+          <a href="journal.html" style="font-size:.83rem;color:var(--accent)">+ New Entry →</a>
+        </div>
+        <div id="dashJournals">
+          <p style="color:var(--muted);font-size:.9rem">No journal entries yet. <a href="journal.html" style="color:var(--accent)">Write your first entry →</a></p>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <footer>
+    <p style="color:var(--muted);font-size:.85rem">© 2024 MindShield · Team Mind Innovators</p>
+  </footer>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  function logout() {
+    User.logout();
+    window.location.href = 'index.html';
+  }
+
+  function loadDashboard() {
+    const user = User.getProfile();
+    if (!user) { window.location.href = 'login.html'; return; }
+
+    if (user.name === 'Guest User') document.getElementById('guestBanner').style.display = 'block';
+
+    document.getElementById('dashDate').textContent = new Date().toLocaleDateString('en-IN',{weekday:'long',year:'numeric',month:'long',day:'numeric'});
+    document.getElementById('dashWelcome').textContent = `Good ${getGreeting()}, ${user.name.split(' ')[0]}! 👋`;
+
+    const moods = User.getMoods();
+    const streak = User.getStreak();
+    document.getElementById('dTotalEntries').textContent = moods.length;
+    document.getElementById('dStreak').textContent = streak + '🔥';
+
+    if (moods.length) {
+      const recent = moods.slice(0,7);
+      const avgScore = Math.round(recent.reduce((s,m)=>s+(m.score??50),0)/recent.length);
+      const moodEmoji = avgScore >= 70 ? '😊' : avgScore >= 45 ? '😐' : '😟';
+      document.getElementById('dAvgMood').textContent = moodEmoji;
+
+      const latestRisk = moods[0].risk ?? 'medium';
+      const riskEmojis = { low:'🟢', medium:'🟡', high:'🔴' };
+      document.getElementById('dRiskLevel').textContent = riskEmojis[latestRisk];
+
+      const riskMsgMap = { low:'Your wellness looks good! Keep up your daily check-ins.', medium:'Some areas need attention — check today\'s tips below.', high:'Please reach out to a counselor or use the resources below.' };
+      document.getElementById('dashSubtext').textContent = riskMsgMap[latestRisk];
+
+      renderCopingTips(latestRisk, 'dashTips');
+      renderRiskBars(recent);
+    } else {
+      document.getElementById('dashSubtext').textContent = 'Start by logging your first mood check-in today!';
+      renderCopingTips('low', 'dashTips');
+    }
+
+    renderWeekDays();
+    drawMoodChart('dashChart');
+    renderJournals();
+  }
+
+  function getGreeting() {
+    const h = new Date().getHours();
+    return h < 12 ? 'morning' : h < 17 ? 'afternoon' : 'evening';
+  }
+
+  function renderWeekDays() {
+    const moods = User.getMoods();
+    const loggedDates = new Set(moods.map(m => new Date(m.date).toDateString()));
+    const days = ['Mon','Tue','Wed','Thu','Fri','Sat','Sun'];
+    const today = new Date();
+    const todayStr = today.toDateString();
+    const weekStart = new Date(today); weekStart.setDate(today.getDate() - today.getDay() + 1);
+
+    let html = '';
+    for (let i = 0; i < 7; i++) {
+      const d = new Date(weekStart); d.setDate(weekStart.getDate() + i);
+      const dStr = d.toDateString();
+      const isToday = dStr === todayStr;
+      const isLogged = loggedDates.has(dStr);
+      const cls = isToday ? 'today' : isLogged ? 'logged' : 'missed';
+      html += `<div class="week-day">
+        <div class="day-label">${days[i]}</div>
+        <div class="day-dot ${cls}">${isLogged ? '✓' : isToday ? '·' : ''}</div>
+      </div>`;
+    }
+    document.getElementById('weekDays').innerHTML = html;
+  }
+
+  function renderRiskBars(moods) {
+    const colorMap = { low: 'var(--green)', medium: 'var(--orange)', high: 'var(--red)' };
+    const heightMap = { low: 80, medium: 50, high: 90 };
+    const container = document.getElementById('riskBars');
+    container.innerHTML = moods.slice(0,7).reverse().map((m,i) => `
+      <div class="risk-bar" style="height:${heightMap[m.risk??'medium']}%;background:${colorMap[m.risk??'medium']};opacity:${0.5+i*0.08}" title="${new Date(m.date).toLocaleDateString()}"></div>
+    `).join('');
+  }
+
+  function renderJournals() {
+    const entries = Storage.get('ms_journal', []);
+    const container = document.getElementById('dashJournals');
+    if (!entries.length) { container.innerHTML = '<p style="color:var(--muted);font-size:.9rem">No journal entries yet. <a href="journal.html" style="color:var(--accent)">Write your first entry →</a></p>'; return; }
+    container.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px">` + entries.slice(0,3).map(e => `
+      <div style="display:flex;gap:14px;align-items:flex-start;padding:12px;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:10px">
+        <span class="badge risk-${e.risk}" style="flex-shrink:0;margin-top:2px">${{ low:'🟢', medium:'🟡', high:'🔴' }[e.risk]}</span>
+        <div style="flex:1">
+          <div style="font-size:.78rem;color:var(--muted);margin-bottom:4px">${new Date(e.date).toLocaleDateString('en-IN',{weekday:'long',month:'short',day:'numeric'})}</div>
+          <div style="font-size:.88rem;color:var(--offwhite);overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical">${e.text}</div>
+        </div>
+      </div>`).join('') + '</div>';
+  }
+
+  loadDashboard();
+</script>
+</body>
+</html>

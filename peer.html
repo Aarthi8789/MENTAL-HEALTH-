@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Peer Support – MindShield</title>
+  <link rel="stylesheet" href="css/style.css">
+  <style>
+    .post-composer {
+      background:var(--panel); border:1px solid var(--border);
+      border-radius:var(--radius); padding:24px; margin-bottom:24px;
+    }
+    .anon-badge {
+      display:flex; align-items:center; gap:8px;
+      background:rgba(124,95,247,.1); border:1px solid rgba(124,95,247,.3);
+      padding:8px 14px; border-radius:99px; font-size:.82rem; font-weight:700;
+      color:var(--accent); margin-bottom:14px; width:fit-content;
+    }
+    .category-filter { display:flex; gap:8px; flex-wrap:wrap; margin-bottom:24px; }
+    .filter-btn {
+      padding:6px 16px; border-radius:99px; border:1px solid var(--border);
+      background:none; color:var(--muted); font-size:.82rem; font-weight:700;
+      cursor:pointer; transition:all .2s;
+    }
+    .filter-btn.active, .filter-btn:hover { border-color:var(--accent); color:var(--accent); background:rgba(124,95,247,.1); }
+    .online-dot { width:8px; height:8px; border-radius:50%; background:var(--green); display:inline-block; animation:pulse 2s infinite; }
+    @keyframes pulse { 0%,100%{opacity:1} 50%{opacity:.4} }
+  </style>
+</head>
+<body>
+<div class="stars-bg"></div>
+<div class="page-wrap">
+
+  <nav>
+    <a href="index.html" class="nav-logo"><div class="shield-icon">🛡</div>MindShield</a>
+    <div class="nav-links" id="navLinks">
+      <a href="index.html">Home</a>
+      <a href="mood.html">Mood Tracker</a>
+      <a href="journal.html">Journal</a>
+      <a href="peer.html" class="active">Peer Support</a>
+      <a href="resources.html">Resources</a>
+      <a href="dashboard.html" id="navDashLink" class="btn-nav" style="display:none">Dashboard</a>
+      <a href="login.html" id="navLoginLink" class="btn-nav">Login</a>
+    </div>
+    <button class="nav-toggle" id="navToggle">☰</button>
+  </nav>
+
+  <section class="section">
+    <div class="container">
+      <div class="grid-2" style="gap:40px;align-items:start">
+
+        <!-- LEFT: FEED -->
+        <div style="max-width:100%">
+          <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px">
+            <div class="section-label" style="margin-bottom:0">Safe Space Community</div>
+            <span class="online-dot"></span>
+            <span style="font-size:.78rem;color:var(--green)">42 students online</span>
+          </div>
+          <h1 class="section-title" style="margin-bottom:6px">You Are Not Alone</h1>
+          <p class="section-sub" style="margin-bottom:24px">Share your thoughts anonymously. Support others. No judgment — only empathy.</p>
+
+          <!-- COMPOSER -->
+          <div class="post-composer">
+            <div class="anon-badge">👤 Posting as: <span id="anonName">🌙 Night Star</span></div>
+            <textarea class="form-control" id="postText" rows="3" placeholder="Share what's on your mind... You're anonymous here. 💙"></textarea>
+            <div style="display:flex;gap:10px;margin-top:12px;flex-wrap:wrap;align-items:center">
+              <button class="btn btn-primary" onclick="submitPost()">💙 Share Anonymously</button>
+              <select class="form-control" id="postCategory" style="width:auto;padding:10px 14px;font-size:.85rem">
+                <option value="general">General</option>
+                <option value="academics">📚 Academics</option>
+                <option value="anxiety">😰 Anxiety</option>
+                <option value="motivation">💪 Motivation</option>
+                <option value="wins">🎉 Small Wins</option>
+              </select>
+            </div>
+            <div style="font-size:.75rem;color:var(--muted);margin-top:10px">🔒 Your identity is never revealed. Posts are moderated for safety.</div>
+          </div>
+
+          <!-- FILTERS -->
+          <div class="category-filter">
+            <button class="filter-btn active" onclick="filterPosts('all',this)">All Posts</button>
+            <button class="filter-btn" onclick="filterPosts('academics',this)">📚 Academics</button>
+            <button class="filter-btn" onclick="filterPosts('anxiety',this)">😰 Anxiety</button>
+            <button class="filter-btn" onclick="filterPosts('motivation',this)">💪 Motivation</button>
+            <button class="filter-btn" onclick="filterPosts('wins',this)">🎉 Wins</button>
+          </div>
+
+          <div id="peerFeed"></div>
+        </div>
+
+        <!-- RIGHT: SIDEBAR -->
+        <div>
+          <div class="card" style="margin-bottom:20px">
+            <h3 style="color:var(--white);margin-bottom:6px;font-size:.95rem">🛡 Community Guidelines</h3>
+            <div style="display:flex;flex-direction:column;gap:8px;margin-top:12px">
+              <div style="font-size:.85rem;color:var(--offwhite);display:flex;gap:8px"><span>✅</span> Be kind and supportive</div>
+              <div style="font-size:.85rem;color:var(--offwhite);display:flex;gap:8px"><span>✅</span> Share your experience, not advice</div>
+              <div style="font-size:.85rem;color:var(--offwhite);display:flex;gap:8px"><span>✅</span> All identities remain anonymous</div>
+              <div style="font-size:.85rem;color:var(--red);display:flex;gap:8px"><span>❌</span> No bullying or judgment</div>
+              <div style="font-size:.85rem;color:var(--red);display:flex;gap:8px"><span>❌</span> No personal identifying info</div>
+            </div>
+          </div>
+
+          <div class="card" style="margin-bottom:20px">
+            <h3 style="color:var(--white);margin-bottom:12px;font-size:.95rem">🆘 Need Immediate Help?</h3>
+            <div style="display:flex;flex-direction:column;gap:10px">
+              <a href="tel:9152987821" style="display:flex;align-items:center;gap:10px;padding:12px;background:rgba(248,113,113,.1);border:1px solid var(--red);border-radius:10px;color:var(--offwhite);font-size:.88rem;font-weight:700">
+                📞 iCall Helpline<span style="margin-left:auto;color:var(--red)">9152987821</span>
+              </a>
+              <a href="tel:18602662345" style="display:flex;align-items:center;gap:10px;padding:12px;background:rgba(124,95,247,.1);border:1px solid var(--accent);border-radius:10px;color:var(--offwhite);font-size:.88rem;font-weight:700">
+                📞 Vandrevala 24/7<span style="margin-left:auto;color:var(--accent)">1860-2662-345</span>
+              </a>
+              <a href="resources.html" style="display:flex;align-items:center;gap:10px;padding:12px;background:rgba(62,201,192,.1);border:1px solid var(--teal);border-radius:10px;color:var(--offwhite);font-size:.88rem;font-weight:700">
+                📚 Browse All Resources<span style="margin-left:auto;color:var(--teal)">→</span>
+              </a>
+            </div>
+          </div>
+
+          <div class="card">
+            <h3 style="color:var(--white);margin-bottom:12px;font-size:.95rem">💜 This Week's Affirmation</h3>
+            <blockquote style="font-size:1rem;color:var(--offwhite);font-style:italic;line-height:1.7;border-left:3px solid var(--accent);padding-left:14px" id="affirmation">
+              "You are doing the best you can with what you have, and that is enough."
+            </blockquote>
+            <button onclick="newAffirmation()" style="margin-top:14px;background:none;border:1px solid var(--border);color:var(--muted);padding:6px 14px;border-radius:8px;font-size:.8rem;font-weight:700;cursor:pointer">🔄 New Affirmation</button>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <p style="color:var(--muted);font-size:.85rem">© 2024 MindShield · Team Mind Innovators</p>
+  </footer>
+</div>
+
+<script src="js/app.js"></script>
+<script>
+  const ANON_NAMES = ['🌙 Night Star','🦁 Brave Lion','🌿 Green Leaf','🔥 Phoenix','🎵 Melody','🌊 Ocean Waves','🦋 Butterfly','⭐ Stardust','🌸 Cherry Blossom','🐺 Lone Wolf','🌈 Rainbow','🦅 Eagle'];
+  const AFFIRMATIONS = [
+    '"You are doing the best you can with what you have, and that is enough."',
+    '"Asking for help is one of the bravest things you can do."',
+    '"Progress, not perfection. You are moving forward every day."',
+    '"Your mental health matters as much as your grades."',
+    '"Rest is not a reward — it is a requirement."',
+    '"You have survived every hard day so far. You are stronger than you know."',
+  ];
+
+  let currentFilter = 'all';
+  const myAnonName = ANON_NAMES[Math.floor(Math.random() * ANON_NAMES.length)];
+  document.getElementById('anonName').textContent = myAnonName;
+
+  function filterPosts(filter, btn) {
+    currentFilter = filter;
+    document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    renderFeed();
+  }
+
+  function submitPost() {
+    const text = document.getElementById('postText').value.trim();
+    if (!text) { showToast('Write something first', '⚠️'); return; }
+    if (text.length < 10) { showToast('Write a bit more...', '⚠️'); return; }
+
+    // Crisis check
+    const analysis = analyzeSentiment(text);
+    if (analysis && analysis.crisisKeywords && analysis.crisisKeywords.length > 0) {
+      showToast('We detected distress in your post. Please see the helplines →', '🆘');
+      document.getElementById('postText').value = '';
+      return;
+    }
+
+    const cat = document.getElementById('postCategory').value;
+    const posts = Storage.get('ms_peer_posts', []);
+    posts.unshift({ id: Date.now(), anon: myAnonName, text, time: 'Just now', likes: 0, category: cat });
+    Storage.set('ms_peer_posts', posts);
+    document.getElementById('postText').value = '';
+    renderFeed();
+    showToast('Post shared anonymously 💙', '✅');
+  }
+
+  function renderFeed() {
+    const stored = Storage.get('ms_peer_posts', []);
+    let all = [...stored, ...PEER_MESSAGES];
+    if (currentFilter !== 'all') {
+      all = all.filter(m => m.category === currentFilter || PEER_MESSAGES.includes(m));
+    }
+    document.getElementById('peerFeed').innerHTML = all.map(m => `
+      <div class="card" style="margin-bottom:14px">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px">
+          <span style="font-weight:800;color:var(--accent)">${m.anon}</span>
+          <span style="font-size:.75rem;color:var(--muted)">${m.time}</span>
+        </div>
+        <p style="font-size:.92rem;color:var(--offwhite);line-height:1.6;margin-bottom:12px">${m.text}</p>
+        <div style="display:flex;gap:10px;align-items:center">
+          <button onclick="likePeerPost(${m.id},this)" style="background:rgba(224,78,140,.1);border:1px solid var(--accent2);color:var(--accent2);padding:5px 14px;border-radius:99px;font-size:.8rem;font-weight:700;cursor:pointer;transition:all .2s">
+            💜 ${m.likes}
+          </button>
+          <span style="font-size:.78rem;color:var(--muted)">Safe Space · Anonymous</span>
+        </div>
+      </div>`).join('');
+  }
+
+  function newAffirmation() {
+    const aff = AFFIRMATIONS[Math.floor(Math.random() * AFFIRMATIONS.length)];
+    document.getElementById('affirmation').textContent = aff;
+  }
+
+  renderFeed();
+</script>
+</body>
+</html>
